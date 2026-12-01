@@ -126,6 +126,22 @@ describe('Search', () => {
 		expect(calls[1]!.req.qs).not.toHaveProperty('paid');
 	});
 
+	it('keeps servers that use every MCP extension chosen, and sends nothing when none is', async () => {
+		const { calls, result } = run(
+			[
+				{ operation: 'search', query: 'pdf', ...DEFAULT_RULES, extensions: ['skills', 'apps'] },
+				{ operation: 'search', query: 'pdf', ...DEFAULT_RULES, extensions: [] },
+				{ operation: 'search', query: 'pdf', ...DEFAULT_RULES },
+			],
+			() => ({ results: [{ name: 'io.github.a/pdf', extensions: ['apps', 'skills'] }] }),
+		);
+		const [items] = await result;
+		expect(items![0]!.json.extensions).toEqual(['apps', 'skills']);
+		expect(calls[0]!.req.qs).toMatchObject({ extensions: 'skills,apps' });
+		expect(calls[1]!.req.qs).not.toHaveProperty('extensions');
+		expect(calls[2]!.req.qs).not.toHaveProperty('extensions');
+	});
+
 	it('refuses an empty query without asking the registry', async () => {
 		const { calls, result } = run(
 			[{ operation: 'search', query: '  ', ...DEFAULT_RULES }],

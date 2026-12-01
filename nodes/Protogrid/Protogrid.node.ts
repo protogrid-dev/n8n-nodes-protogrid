@@ -39,6 +39,14 @@ const QUALITY_FLAGS = [
 	},
 ];
 
+/** MCP extensions a server may use; a search keeps servers that use every one chosen. */
+const EXTENSIONS = [
+	{ name: 'Apps (UI Views)', value: 'apps' },
+	{ name: 'Events', value: 'events' },
+	{ name: 'Skills', value: 'skills' },
+	{ name: 'Tasks', value: 'tasks' },
+];
+
 const CLASSES = [
 	{ name: 'R0: Nothing to Set Up', value: 'R0' },
 	{ name: 'R1: Needs a Key', value: 'R1' },
@@ -188,6 +196,16 @@ export class Protogrid implements INodeType {
 				description: 'Max number of results to return',
 				...show('search'),
 			},
+			{
+				displayName: 'MCP Extensions',
+				name: 'extensions',
+				type: 'multiOptions',
+				options: EXTENSIONS,
+				default: [],
+				description:
+					'Keep only servers that use every MCP extension chosen, such as Skills, or Apps for servers that show UI views. None chosen keeps every server.',
+				...show('search'),
+			},
 			...rules('search'),
 			{
 				displayName: 'Server Name',
@@ -234,9 +252,11 @@ export class Protogrid implements INodeType {
 					const query = (this.getNodeParameter('query', i) as string).trim();
 					if (!query)
 						throw new NodeOperationError(this.getNode(), 'Query is empty', { itemIndex: i });
+					const extensions = this.getNodeParameter('extensions', i, []) as string[];
 					const qs: IDataObject = {
 						q: query,
 						limit: this.getNodeParameter('limit', i) as number,
+						...(extensions.length ? { extensions: extensions.join(',') } : {}),
 						...ruleQuery(this, i),
 					};
 					const res = await get('/v1/search', qs, i);

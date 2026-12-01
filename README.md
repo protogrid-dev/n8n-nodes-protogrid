@@ -13,7 +13,7 @@ See the [n8n community nodes guide](https://docs.n8n.io/integrations/community-n
 
 **Server**
 
-- **Search**: finds MCP servers by what they do, best match first, with each server's connection class, quality and trust scores, flags and the tools that matched. One item per server.
+- **Search**: finds MCP servers by what they do, best match first, with each server's connection class, quality and trust scores, flags, the MCP extensions it uses and the tools that matched. One item per server. **MCP Extensions** keeps only servers that use every extension chosen (Apps for UI views, Events, Skills, Tasks).
 - **Check Against Rules**: whether one server passes your rules, with every rule it breaks.
 - **Get Connection**: the endpoint URL, server transport and headers to set in the MCP Client Tool. Secrets appear as `${NAME}` placeholders; replace them with values you hold. protogrid never receives them.
 
